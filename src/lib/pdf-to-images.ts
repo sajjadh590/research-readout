@@ -1,8 +1,7 @@
 // Client-only PDF -> PNG data URLs using pdfjs-dist
 export async function pdfToImages(file: File): Promise<{ dataUrl: string; mimeType: string }[]> {
   const pdfjs = await import("pdfjs-dist");
-  // @ts-expect-error worker url
-  const workerSrc = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
+  const workerSrc = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url" as string)).default;
   pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
 
   const buf = await file.arrayBuffer();
