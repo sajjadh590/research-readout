@@ -60,17 +60,37 @@ function ReviewPage() {
                 key={p.id}
                 onClick={() => setSelected(p.id)}
                 className={cn(
-                  "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm",
+                  "flex w-full flex-col items-start rounded-md px-3 py-2 text-left text-sm",
                   patient?.id === p.id ? "bg-primary text-primary-foreground" : "hover:bg-accent",
                 )}
               >
-                <span className="truncate">{p.id}</span>
-                <span className={cn(
-                  "ml-2 shrink-0 text-xs",
-                  patient?.id === p.id ? "text-primary-foreground/80" : "text-muted-foreground",
-                )}>
-                  {p.values.length}
-                </span>
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="truncate font-medium">
+                    {p.displayName || p.id}
+                  </span>
+                  <span
+                    className={cn(
+                      "shrink-0 text-xs",
+                      patient?.id === p.id
+                        ? "text-primary-foreground/80"
+                        : "text-muted-foreground",
+                    )}
+                  >
+                    {p.values.length}
+                  </span>
+                </div>
+                {p.displayName && (
+                  <span
+                    className={cn(
+                      "truncate text-[11px]",
+                      patient?.id === p.id
+                        ? "text-primary-foreground/70"
+                        : "text-muted-foreground",
+                    )}
+                  >
+                    {p.id}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -83,7 +103,12 @@ function ReviewPage() {
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <div className="text-xs uppercase text-muted-foreground">Patient</div>
-                  <div className="text-xl font-semibold">{patient.id}</div>
+                  <div className="text-xl font-semibold">
+                    {patient.displayName || patient.id}
+                  </div>
+                  {patient.displayName && (
+                    <div className="text-xs text-muted-foreground">ID: {patient.id}</div>
+                  )}
                 </div>
                 <div className="flex gap-2">
                   <Button
@@ -109,10 +134,13 @@ function ReviewPage() {
                 </div>
               </div>
               <div className="grid gap-3 md:grid-cols-4">
+                <Field label="Name" value={patient.displayName ?? ""}
+                  onChange={(v) => updatePatient(patient.id, { displayName: v })} />
                 <Field label="Age" value={patient.age?.toString() ?? ""}
                   onChange={(v) => updatePatient(patient.id, { age: v })} />
                 <Field label="Sex" value={patient.sex ?? ""}
                   onChange={(v) => updatePatient(patient.id, { sex: v })} />
+                <div />
                 <Field label="Admission date" value={patient.admissionDate ?? ""}
                   onChange={(v) => updatePatient(patient.id, { admissionDate: v })}
                   placeholder="YYYY-MM-DD" />
@@ -120,6 +148,31 @@ function ReviewPage() {
                   onChange={(v) => updatePatient(patient.id, { dischargeDate: v })}
                   placeholder="YYYY-MM-DD" />
               </div>
+              {(() => {
+                const srcImages = Object.values(images).filter((im) => im.patientId === patient.id);
+                if (!srcImages.length) return null;
+                return (
+                  <div className="mt-4 rounded-md border bg-muted/40 p-3">
+                    <div className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+                      Source photos ({srcImages.length})
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {srcImages.map((im) => (
+                        <a
+                          key={im.id}
+                          href={im.dataUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-md border bg-background px-2 py-1 text-xs hover:bg-accent"
+                          title={im.fileName}
+                        >
+                          {im.fileName}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             </Card>
 
             <Card className="p-0">

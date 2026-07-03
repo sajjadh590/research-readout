@@ -14,18 +14,19 @@ export const Route = createFileRoute("/export")({ component: ExportPage });
 
 function ExportPage() {
   const patients = Object.values(useApp((s) => s.patients));
+  const images = useApp((s) => s.images);
   const vars = useApp((s) => s.customVariables);
   const setVars = useApp((s) => s.setCustomVariables);
   const addExport = useApp((s) => s.addExport);
   const [fileName, setFileName] = useState("lab-extraction");
 
-  const rows = buildRows(patients, vars);
+  const rows = buildRows(patients, vars, images);
 
   const doExport = (fmt: "xlsx" | "csv" | "json") => {
     if (!patients.length) return toast.error("No patients to export");
     const name = `${fileName || "lab-extraction"}.${fmt}`;
-    if (fmt === "xlsx") downloadExcel(patients, vars, name);
-    if (fmt === "csv") downloadCSV(patients, vars, name);
+    if (fmt === "xlsx") downloadExcel(patients, vars, images, name);
+    if (fmt === "csv") downloadCSV(patients, vars, images, name);
     if (fmt === "json") downloadJSON(patients, name);
     addExport(name, patients.length);
     toast.success(`Exported ${name}`);

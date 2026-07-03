@@ -21,6 +21,8 @@ type State = {
   providers: ProviderConfig[];
   logs: LogEntry[];
   exportHistory: { id: string; ts: number; fileName: string; patientCount: number }[];
+  uploadMode: "single" | "auto";
+  focusParams: string[]; // params to extract; empty = all defaults
 
   addImage: (img: ReportImage) => void;
   updateImage: (id: string, patch: Partial<ReportImage>) => void;
@@ -33,6 +35,8 @@ type State = {
 
   setCustomVariables: (v: CustomVariable[]) => void;
   setProviders: (p: ProviderConfig[]) => void;
+  setUploadMode: (m: "single" | "auto") => void;
+  setFocusParams: (p: string[]) => void;
 
   log: (level: LogEntry["level"], message: string) => void;
   clearLogs: () => void;
@@ -72,6 +76,8 @@ export const useApp = create<State>()(
       providers: DEFAULT_PROVIDERS,
       logs: [],
       exportHistory: [],
+      uploadMode: "single",
+      focusParams: [],
 
       addImage: (img) => set((s) => ({ images: { ...s.images, [img.id]: img } })),
       updateImage: (id, patch) =>
@@ -106,6 +112,7 @@ export const useApp = create<State>()(
           };
           const merged: Patient = {
             ...existing,
+            displayName: existing.displayName ?? data.displayName,
             age: existing.age ?? data.age,
             sex: existing.sex ?? data.sex,
             admissionDate: existing.admissionDate ?? data.admissionDate,
@@ -117,6 +124,8 @@ export const useApp = create<State>()(
 
       setCustomVariables: (v) => set({ customVariables: v }),
       setProviders: (p) => set({ providers: p }),
+      setUploadMode: (m) => set({ uploadMode: m }),
+      setFocusParams: (p) => set({ focusParams: p }),
 
       log: (level, message) =>
         set((s) => ({
@@ -150,6 +159,8 @@ export const useApp = create<State>()(
         customVariables: s.customVariables,
         providers: s.providers,
         exportHistory: s.exportHistory,
+        uploadMode: s.uploadMode,
+        focusParams: s.focusParams,
         // do not persist images (base64 too heavy) or logs
       }),
     },
