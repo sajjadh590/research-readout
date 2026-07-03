@@ -7,8 +7,9 @@ import { Upload, ClipboardList, FileSpreadsheet, Activity } from "lucide-react";
 export const Route = createFileRoute("/")({ component: Dashboard });
 
 function Dashboard() {
-  const patients = useApp((s) => Object.values(s.patients));
+  const patientsMap = useApp((s) => s.patients);
   const exportHistory = useApp((s) => s.exportHistory);
+  const patients = Object.values(patientsMap);
   const totalValues = patients.reduce((a, p) => a + p.values.length, 0);
   const reviewed = patients.filter((p) => p.reviewed).length;
   const avgConf =
