@@ -6,38 +6,45 @@ const InputSchema = z.object({
   imageDataUrl: z.string(),
   mimeType: z.string(),
   hint: z.string().optional(),
+  focusParams: z.array(z.string()).optional(),
 });
 
-const SYSTEM_PROMPT = `You are a medical data extraction assistant for laboratory reports (Persian and English, often mixed).
+function buildSystemPrompt(focusParams?: string[]) {
+  const paramList = focusParams && focusParams.length
+    ? focusParams.join(", ")
+    : DEFAULT_LAB_PARAMS.map((p) => p.name).join(", ");
+  return `You are a medical data extraction assistant for laboratory reports (Persian and English, often mixed).
 Extract structured data from the report image and return ONLY valid JSON, no prose, no markdown fences.
 
 Schema:
 {
-  "patientId": string | null,      // hospital / patient / admission number if visible
+  "patientId": string | null,      // hospital / patient / admission / medical record number if visible
+  "patientName": string | null,    // patient's full name (Persian or English) as printed
   "age": string | null,
   "sex": "M" | "F" | null,
   "admissionDate": "YYYY-MM-DD" | null,
   "dischargeDate": "YYYY-MM-DD" | null,
-  "reportDate": "YYYY-MM-DD" | null,   // date this specific report was drawn
+  "reportDate": "YYYY-MM-DD" | null,   // sample/collection date of this specific report
   "values": [
     {
-      "parameter": string,          // canonical English name from provided list
+      "parameter": string,          // canonical English name from list below
       "value": number | string,
       "unit": string | null,
-      "date": "YYYY-MM-DD" | null,  // fall back to reportDate
+      "date": "YYYY-MM-DD" | null,  // per-value date if the table shows one; else fall back to reportDate
       "confidence": number          // 0..1
     }
   ],
-  "ocrText": string                 // raw text you read (for auditing)
+  "ocrText": string
 }
 
 Rules:
-- Convert Persian/Jalali dates to Gregorian ISO YYYY-MM-DD when possible; otherwise leave the string as printed under "reportDate".
+- Convert Persian/Jalali dates to Gregorian ISO YYYY-MM-DD when possible.
 - Convert Persian digits (۰-۹) to Western digits (0-9).
-- Use the canonical parameter names from this list when a value matches: ${DEFAULT_LAB_PARAMS.map((p) => p.name).join(", ")}.
+- Lab tables often have multiple date columns (sample date, receive date, report date). Use the SAMPLE/COLLECTION date for each value's "date".
+- ${focusParams && focusParams.length ? "ONLY extract these parameters (skip everything else)" : "Use canonical names from this list when values match"}: ${paramList}.
 - Include a value only if you actually see it. Do not invent.
-- confidence reflects OCR + interpretation certainty.
-- Return {} with empty values array if nothing is a lab report.`;
+- Return {"values": []} if no lab data is present.`;
+}
 
 export const extractFromImage = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => InputSchema.parse(d))
@@ -48,7 +55,7 @@ export const extractFromImage = createServerFn({ method: "POST" })
     const body = {
       model: "google/gemini-3-flash-preview",
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: buildSystemPrompt(data.focusParams) },
         {
           role: "user",
           content: [

@@ -59,6 +59,7 @@ export type ProviderConfig = {
 
 export type ExtractionResult = {
   patientId?: string;
+  patientName?: string;
   age?: number | string;
   sex?: string;
   admissionDate?: string;
@@ -67,3 +68,5 @@ export type ExtractionResult = {
   values: LabValue[];
   ocrText?: string;
 };
+
+export type UploadMode = "single" | "auto";
