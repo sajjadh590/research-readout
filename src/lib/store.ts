@@ -159,6 +159,8 @@ export const useApp = create<State>()(
         customVariables: s.customVariables,
         providers: s.providers,
         exportHistory: s.exportHistory,
+        uploadMode: s.uploadMode,
+        focusParams: s.focusParams,
         // do not persist images (base64 too heavy) or logs
       }),
     },
