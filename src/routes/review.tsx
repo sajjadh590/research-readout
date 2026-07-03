@@ -12,9 +12,10 @@ import type { LabValue } from "@/lib/types";
 export const Route = createFileRoute("/review")({ component: ReviewPage });
 
 function ReviewPage() {
-  const patients = useApp((s) => Object.values(s.patients));
+  const patients = Object.values(useApp((s) => s.patients));
   const images = useApp((s) => s.images);
-  const { updatePatient, removePatient } = useApp();
+  const updatePatient = useApp((s) => s.updatePatient);
+  const removePatient = useApp((s) => s.removePatient);
   const [selected, setSelected] = useState<string | null>(patients[0]?.id ?? null);
   const [q, setQ] = useState("");
 

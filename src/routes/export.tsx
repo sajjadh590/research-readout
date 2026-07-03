@@ -13,7 +13,7 @@ import { useState } from "react";
 export const Route = createFileRoute("/export")({ component: ExportPage });
 
 function ExportPage() {
-  const patients = useApp((s) => Object.values(s.patients));
+  const patients = Object.values(useApp((s) => s.patients));
   const vars = useApp((s) => s.customVariables);
   const setVars = useApp((s) => s.setCustomVariables);
   const addExport = useApp((s) => s.addExport);

@@ -32,7 +32,9 @@ function UploadPage() {
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { addImage, mergeExtraction, log } = useApp();
+  const addImage = useApp((s) => s.addImage);
+  const mergeExtraction = useApp((s) => s.mergeExtraction);
+  const log = useApp((s) => s.log);
 
   const handleFiles = useCallback(async (files: FileList | File[]) => {
     const arr = Array.from(files);
