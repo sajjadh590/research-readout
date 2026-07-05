@@ -40,6 +40,9 @@ type State = {
   setProviders: (p: ProviderConfig[]) => void;
   setUploadMode: (m: "single" | "auto") => void;
   setFocusParams: (p: string[]) => void;
+  setFallbackGeminiKey: (k: string) => void;
+  setFallbackGeminiModel: (m: string) => void;
+  setAutoFallback: (v: boolean) => void;
 
   log: (level: LogEntry["level"], message: string) => void;
   clearLogs: () => void;
