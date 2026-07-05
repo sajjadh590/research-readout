@@ -61,6 +61,9 @@ function UploadPage() {
   const addImage = useApp((s) => s.addImage);
   const mergeExtraction = useApp((s) => s.mergeExtraction);
   const log = useApp((s) => s.log);
+  const fallbackGeminiKey = useApp((s) => s.fallbackGeminiKey);
+  const fallbackGeminiModel = useApp((s) => s.fallbackGeminiModel);
+  const autoFallback = useApp((s) => s.autoFallback);
 
   const selectedSet = useMemo(() => new Set(focusParams), [focusParams]);
   const toggleParam = (name: string) => {
