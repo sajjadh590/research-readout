@@ -23,6 +23,9 @@ type State = {
   exportHistory: { id: string; ts: number; fileName: string; patientCount: number }[];
   uploadMode: "single" | "auto";
   focusParams: string[]; // params to extract; empty = all defaults
+  fallbackGeminiKey: string;
+  fallbackGeminiModel: string;
+  autoFallback: boolean;
 
   addImage: (img: ReportImage) => void;
   updateImage: (id: string, patch: Partial<ReportImage>) => void;
