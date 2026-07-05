@@ -173,6 +173,9 @@ export const useApp = create<State>()(
         exportHistory: s.exportHistory,
         uploadMode: s.uploadMode,
         focusParams: s.focusParams,
+        fallbackGeminiKey: s.fallbackGeminiKey,
+        fallbackGeminiModel: s.fallbackGeminiModel,
+        autoFallback: s.autoFallback,
         // do not persist images (base64 too heavy) or logs
       }),
     },
