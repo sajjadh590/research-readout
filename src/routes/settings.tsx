@@ -14,6 +14,12 @@ function SettingsPage() {
   const providers = useApp((s) => s.providers);
   const setProviders = useApp((s) => s.setProviders);
   const reset = useApp((s) => s.reset);
+  const fallbackGeminiKey = useApp((s) => s.fallbackGeminiKey);
+  const fallbackGeminiModel = useApp((s) => s.fallbackGeminiModel);
+  const autoFallback = useApp((s) => s.autoFallback);
+  const setFallbackGeminiKey = useApp((s) => s.setFallbackGeminiKey);
+  const setFallbackGeminiModel = useApp((s) => s.setFallbackGeminiModel);
+  const setAutoFallback = useApp((s) => s.setAutoFallback);
 
   return (
     <div className="space-y-6">
