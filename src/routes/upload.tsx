@@ -176,7 +176,12 @@ function UploadPage() {
           reportDate?: string;
           values?: Array<Omit<LabValue, "confidence" | "sourceImageId"> & { confidence?: number }>;
           ocrText?: string;
+          _provider?: string;
+          _fallbackReason?: string;
         };
+        if (result._provider === "gemini-direct") {
+          log("warn", `⇢ Fallback to your Gemini key for ${it.fileName} (${result._fallbackReason ?? ""})`);
+        }
 
         // Grouping logic
         let patientId: string;
