@@ -84,6 +84,9 @@ export const useApp = create<State>()(
       exportHistory: [],
       uploadMode: "single",
       focusParams: [],
+      fallbackGeminiKey: "",
+      fallbackGeminiModel: "gemini-2.5-flash",
+      autoFallback: true,
 
       addImage: (img) => set((s) => ({ images: { ...s.images, [img.id]: img } })),
       updateImage: (id, patch) =>
