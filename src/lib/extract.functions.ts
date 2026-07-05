@@ -7,6 +7,8 @@ const InputSchema = z.object({
   mimeType: z.string(),
   hint: z.string().optional(),
   focusParams: z.array(z.string()).optional(),
+  fallbackGeminiKey: z.string().optional(),
+  fallbackGeminiModel: z.string().optional(),
 });
 
 function buildSystemPrompt(focusParams?: string[]) {
