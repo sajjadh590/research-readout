@@ -135,6 +135,9 @@ export const useApp = create<State>()(
       setProviders: (p) => set({ providers: p }),
       setUploadMode: (m) => set({ uploadMode: m }),
       setFocusParams: (p) => set({ focusParams: p }),
+      setFallbackGeminiKey: (k) => set({ fallbackGeminiKey: k }),
+      setFallbackGeminiModel: (m) => set({ fallbackGeminiModel: m }),
+      setAutoFallback: (v) => set({ autoFallback: v }),
 
       log: (level, message) =>
         set((s) => ({
