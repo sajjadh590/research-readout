@@ -14,6 +14,12 @@ function SettingsPage() {
   const providers = useApp((s) => s.providers);
   const setProviders = useApp((s) => s.setProviders);
   const reset = useApp((s) => s.reset);
+  const fallbackGeminiKey = useApp((s) => s.fallbackGeminiKey);
+  const fallbackGeminiModel = useApp((s) => s.fallbackGeminiModel);
+  const autoFallback = useApp((s) => s.autoFallback);
+  const setFallbackGeminiKey = useApp((s) => s.setFallbackGeminiKey);
+  const setFallbackGeminiModel = useApp((s) => s.setFallbackGeminiModel);
+  const setAutoFallback = useApp((s) => s.setAutoFallback);
 
   return (
     <div className="space-y-6">
@@ -21,6 +27,50 @@ function SettingsPage() {
         <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
         <p className="mt-1 text-muted-foreground">AI providers, models, and data.</p>
       </div>
+
+      <Card className="p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <div>
+            <div className="font-medium">Automatic fallback</div>
+            <p className="text-xs text-muted-foreground">
+              When Lovable AI credits run out or rate-limits hit, automatically retry with your own Google Gemini API key.
+            </p>
+          </div>
+          <Switch checked={autoFallback} onCheckedChange={setAutoFallback} />
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div>
+            <Label className="text-xs">Google Gemini API key</Label>
+            <Input
+              type="password"
+              placeholder="AIza..."
+              value={fallbackGeminiKey}
+              onChange={(e) => setFallbackGeminiKey(e.target.value)}
+              className="mt-1"
+            />
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Get a free key at aistudio.google.com/apikey. Stored in this browser only.
+            </p>
+          </div>
+          <div>
+            <Label className="text-xs">Model</Label>
+            <Input
+              value={fallbackGeminiModel}
+              onChange={(e) => setFallbackGeminiModel(e.target.value)}
+              placeholder="gemini-2.5-flash"
+              className="mt-1"
+            />
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Default: gemini-2.5-flash (free tier, vision-capable).
+            </p>
+          </div>
+        </div>
+        {fallbackGeminiKey && autoFallback && (
+          <div className="mt-3 rounded-md border border-[color:var(--success,#10b981)]/40 bg-[color:var(--success,#10b981)]/10 p-2 text-xs">
+            ✓ Fallback active — extractions will automatically switch to Gemini {fallbackGeminiModel} if Lovable AI is unavailable.
+          </div>
+        )}
+      </Card>
 
       <Card className="p-5">
         <div className="mb-4">

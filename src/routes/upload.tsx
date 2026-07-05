@@ -61,6 +61,9 @@ function UploadPage() {
   const addImage = useApp((s) => s.addImage);
   const mergeExtraction = useApp((s) => s.mergeExtraction);
   const log = useApp((s) => s.log);
+  const fallbackGeminiKey = useApp((s) => s.fallbackGeminiKey);
+  const fallbackGeminiModel = useApp((s) => s.fallbackGeminiModel);
+  const autoFallback = useApp((s) => s.autoFallback);
 
   const selectedSet = useMemo(() => new Set(focusParams), [focusParams]);
   const toggleParam = (name: string) => {
@@ -160,6 +163,8 @@ function UploadPage() {
                   }${singleBatchId ? ` (id ${singleBatchId})` : ""}.`
                 : "Multiple patients may be present across uploads; extract the patient's real name/ID from this specific image.",
             focusParams: focusParams.length ? focusParams : undefined,
+            fallbackGeminiKey: autoFallback && fallbackGeminiKey ? fallbackGeminiKey : undefined,
+            fallbackGeminiModel: fallbackGeminiModel || undefined,
           },
         })) as {
           patientId?: string;
@@ -171,7 +176,12 @@ function UploadPage() {
           reportDate?: string;
           values?: Array<Omit<LabValue, "confidence" | "sourceImageId"> & { confidence?: number }>;
           ocrText?: string;
+          _provider?: string;
+          _fallbackReason?: string;
         };
+        if (result._provider === "gemini-direct") {
+          log("warn", `⇢ Fallback to your Gemini key for ${it.fileName} (${result._fallbackReason ?? ""})`);
+        }
 
         // Grouping logic
         let patientId: string;

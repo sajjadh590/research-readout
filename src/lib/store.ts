@@ -23,6 +23,9 @@ type State = {
   exportHistory: { id: string; ts: number; fileName: string; patientCount: number }[];
   uploadMode: "single" | "auto";
   focusParams: string[]; // params to extract; empty = all defaults
+  fallbackGeminiKey: string;
+  fallbackGeminiModel: string;
+  autoFallback: boolean;
 
   addImage: (img: ReportImage) => void;
   updateImage: (id: string, patch: Partial<ReportImage>) => void;
@@ -37,6 +40,9 @@ type State = {
   setProviders: (p: ProviderConfig[]) => void;
   setUploadMode: (m: "single" | "auto") => void;
   setFocusParams: (p: string[]) => void;
+  setFallbackGeminiKey: (k: string) => void;
+  setFallbackGeminiModel: (m: string) => void;
+  setAutoFallback: (v: boolean) => void;
 
   log: (level: LogEntry["level"], message: string) => void;
   clearLogs: () => void;
@@ -78,6 +84,9 @@ export const useApp = create<State>()(
       exportHistory: [],
       uploadMode: "single",
       focusParams: [],
+      fallbackGeminiKey: "",
+      fallbackGeminiModel: "gemini-2.5-flash",
+      autoFallback: true,
 
       addImage: (img) => set((s) => ({ images: { ...s.images, [img.id]: img } })),
       updateImage: (id, patch) =>
@@ -126,6 +135,9 @@ export const useApp = create<State>()(
       setProviders: (p) => set({ providers: p }),
       setUploadMode: (m) => set({ uploadMode: m }),
       setFocusParams: (p) => set({ focusParams: p }),
+      setFallbackGeminiKey: (k) => set({ fallbackGeminiKey: k }),
+      setFallbackGeminiModel: (m) => set({ fallbackGeminiModel: m }),
+      setAutoFallback: (v) => set({ autoFallback: v }),
 
       log: (level, message) =>
         set((s) => ({
@@ -161,6 +173,9 @@ export const useApp = create<State>()(
         exportHistory: s.exportHistory,
         uploadMode: s.uploadMode,
         focusParams: s.focusParams,
+        fallbackGeminiKey: s.fallbackGeminiKey,
+        fallbackGeminiModel: s.fallbackGeminiModel,
+        autoFallback: s.autoFallback,
         // do not persist images (base64 too heavy) or logs
       }),
     },
