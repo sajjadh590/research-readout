@@ -163,6 +163,8 @@ function UploadPage() {
                   }${singleBatchId ? ` (id ${singleBatchId})` : ""}.`
                 : "Multiple patients may be present across uploads; extract the patient's real name/ID from this specific image.",
             focusParams: focusParams.length ? focusParams : undefined,
+            fallbackGeminiKey: autoFallback && fallbackGeminiKey ? fallbackGeminiKey : undefined,
+            fallbackGeminiModel: fallbackGeminiModel || undefined,
           },
         })) as {
           patientId?: string;
